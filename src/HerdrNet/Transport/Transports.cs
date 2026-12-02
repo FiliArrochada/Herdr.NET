@@ -114,12 +114,20 @@ public sealed class HcConnectTransport : IHerdrTransport
     /// <inheritdoc />
     public string Description { get; }
 
+    /// <summary>
+    /// The folder the command's process starts in; null inherits this process's. A core that
+    /// <c>hc connect</c> starts inherits it in turn and runs on long after, and Windows will not rename
+    /// or delete a folder a running process works in: an app should not leave its install folder here.
+    /// </summary>
+    public string? WorkingDirectory { get; init; }
+
     /// <inheritdoc />
     public ValueTask<Stream> OpenAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var start = new ProcessStartInfo(_executable)
         {
+            WorkingDirectory = WorkingDirectory ?? "",
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,

@@ -29,4 +29,29 @@ public class CommandTransportTests
         // cmd leaves an unset %VAR% as written; the shell prints the same text when it is unset.
         Assert.Equal("[given][%HERDRNET_TEST_GONE%]", line?.Trim());
     }
+
+    [Fact]
+    public async Task TheCommandStartsInTheFolderItWasGiven()
+    {
+        // A core hc connect starts inherits this folder: never the caller's own when one is given.
+        var folder = Directory.CreateTempSubdirectory("herdrnet-cwd-");
+        try
+        {
+            var (program, arguments) = OperatingSystem.IsWindows()
+                ? ("cmd.exe", new[] { "/d", "/c", "cd" })
+                : ("/bin/sh", new[] { "-c", "pwd -P" });
+            var transport = new HcConnectTransport(program, arguments) { WorkingDirectory = folder.FullName };
+            await using var stream = await transport.OpenAsync(TestContext.Current.CancellationToken);
+            using var reader = new StreamReader(stream);
+            var line = await reader.ReadLineAsync(TestContext.Current.CancellationToken).AsTask().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+
+            // pwd -P resolves links (macOS's /var is /private/var); so does the expected side.
+            var expected = new DirectoryInfo(folder.FullName).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? folder.FullName;
+            Assert.Equal(Path.TrimEndingDirectorySeparator(expected), line?.Trim(), ignoreCase: OperatingSystem.IsWindows());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
 }

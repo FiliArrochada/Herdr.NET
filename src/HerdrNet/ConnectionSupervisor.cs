@@ -48,6 +48,13 @@ public sealed class HerdrOptions
     public IReadOnlyDictionary<string, string?>? CommandEnvironment { get; set; }
 
     /// <summary>
+    /// The folder <c>hc connect</c> and <see cref="Command"/> start in; null inherits this process's.
+    /// A core <c>hc connect</c> starts inherits it and runs on for days, so an installed app sets one
+    /// outside its install folder, which Windows otherwise refuses to rename on update or uninstall.
+    /// </summary>
+    public string? CommandWorkingDirectory { get; set; }
+
+    /// <summary>
     /// A transport the caller opens itself, used instead of this machine's core: an SSH channel to
     /// <c>hc connect</c> on another machine, from an app that cannot start <c>ssh</c>. It opens a fresh
     /// stream on every attempt. Treated like <see cref="Command"/>: it may start a core, so after a loss
@@ -391,10 +398,11 @@ public sealed class ConnectionSupervisor : IAsyncDisposable
     {
         _ when _options.Carrier is { } carrier => carrier,
         _ when _options.Command is { Count: > 0 } command =>
-            new HcConnectTransport(command[0], command.Skip(1).ToArray(), session: null, _loggers.CreateLogger<HcConnectTransport>(), _options.CommandEnvironment),
+            new HcConnectTransport(command[0], command.Skip(1).ToArray(), session: null, _loggers.CreateLogger<HcConnectTransport>(), _options.CommandEnvironment)
+                { WorkingDirectory = _options.CommandWorkingDirectory },
         HerdrTransportPreference.Direct => new EndpointTransport(HerdrEndpoint.Resolve(_options.Session)),
         _ => HcLocator.Find(_options.HcPath) is { } hc
-            ? new HcConnectTransport(hc, _options.Session, _loggers.CreateLogger<HcConnectTransport>())
+            ? new HcConnectTransport(hc, _options.Session, _loggers.CreateLogger<HcConnectTransport>()) { WorkingDirectory = _options.CommandWorkingDirectory }
             : null,
     };
 
