@@ -141,6 +141,12 @@ var hc = HcLocator.Find() ?? throw new InvalidOperationException("hc is not inst
 await using var viaCli = await HerdrConnection.ConnectAsync(new HcConnectTransport(hc, session: "scratch"));
 ```
 
+A command that ends or fails before the core answers throws `HerdrCommandException` (a
+`HerdrConnectionException`): `Output` is what it last wrote to stderr (ssh's `Permission denied
+(publickey).`, a shell's `hc: not found`), `ExitCode` how it exited (null when it was still running
+and had to be ended). `Output` is the command's own text and can name hosts, accounts and paths: show
+it, don't log it.
+
 What the client deliberately does **not** do: stop or restart the core, or derive an agent's state
 from screen text. Status is whatever the program reported through OSC 7501 (`Terminal.Status`).
 

@@ -134,8 +134,14 @@ public sealed class HerdrConnection : IAsyncDisposable
         catch (Exception e)
         {
             await connection.DisposeAsync().ConfigureAwait(false);
-            if (e is HerdrConnectionException && stream is ProcessStdioStream { StderrTail: { Length: > 0 } tail })
-                throw new HerdrConnectionException($"{e.Message} {transport.Description} said: {tail}", e);
+            // The command's own words and exit code, kept apart from the message for a caller to show.
+            if (e is HerdrConnectionException && stream is ProcessStdioStream process)
+            {
+                var tail = process.StderrTail;
+                var message = tail.Length > 0 ? $"{e.Message} {transport.Description} said: {tail}" : e.Message;
+                throw new HerdrCommandException(message, tail, process.ExitCode, e);
+            }
+
             throw;
         }
     }

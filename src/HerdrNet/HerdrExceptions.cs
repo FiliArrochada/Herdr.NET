@@ -71,6 +71,29 @@ public class HerdrConnectionException : HerdrException
     public HerdrConnectionException(string message, Exception? inner = null) : base(message, inner) { }
 }
 
+/// <summary>
+/// A command carrying the connection (<c>hc connect</c>, <c>ssh box hc connect</c>) ended or failed
+/// before the core answered: what it wrote to stderr last and how it exited say why (a refused key, an
+/// unknown host, <c>hc</c> not found). <see cref="Output"/> is the command's own text and can name
+/// hosts, accounts and paths: show it to the person, never log it.
+/// </summary>
+public sealed class HerdrCommandException : HerdrConnectionException
+{
+    /// <summary>Creates the exception.</summary>
+    public HerdrCommandException(string message, string output, int? exitCode, Exception? inner = null)
+        : base(message, inner)
+    {
+        Output = output;
+        ExitCode = exitCode;
+    }
+
+    /// <summary>The command's last lines on stderr (at most 20, oldest first); empty when it wrote none.</summary>
+    public string Output { get; }
+
+    /// <summary>How the command exited; null when it was still running and had to be ended.</summary>
+    public int? ExitCode { get; }
+}
+
 /// <summary>Nothing listens at the core's endpoint: the core is not running there.</summary>
 public sealed class HerdrCoreUnavailableException : HerdrConnectionException
 {

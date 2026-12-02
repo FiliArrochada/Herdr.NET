@@ -16,6 +16,9 @@ internal sealed class ProcessStdioStream(Process process) : Stream
         get { lock (_stderr) return string.Join(Environment.NewLine, _stderr); }
     }
 
+    /// <summary>How the process exited, once disposed; null before, or when it had to be killed.</summary>
+    public int? ExitCode { get; private set; }
+
     internal void RecordStderr(string line)
     {
         lock (_stderr)
@@ -50,7 +53,9 @@ internal sealed class ProcessStdioStream(Process process) : Stream
         try
         {
             using var wait = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            // Waits for stderr's last line too, so StderrTail is complete afterwards.
             await process.WaitForExitAsync(wait.Token).ConfigureAwait(false);
+            ExitCode = process.ExitCode;
         }
         catch (OperationCanceledException)
         {
