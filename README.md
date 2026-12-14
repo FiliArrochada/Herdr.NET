@@ -117,7 +117,10 @@ running it, so a connection only `hc connect` or a command can make (`Command`, 
 
 Machines the core added (`hc machine add`): `core.Machines.ListAsync()`, and
 `core.Machines.ConnectAsync("rohan")` to dial one again now. Their terminals are in the same list
-and event stream as `rohan/t7`.
+and event stream as `rohan/t7`. `core.Machines.AddAsync(new MachineAddOptions { Target = "me@rohan" })`
+adds one (or `Via` a command that reaches it, with a `Name`), `RemoveAsync("rohan")` forgets it;
+its terminals keep running there. A dropped line is dialled again by the core itself, at once and
+then backing off to every 30 s (seen with hc 0.1.21).
 
 A program without a terminal, and text files, on the core's computer or a machine (`On`/`on:`):
 

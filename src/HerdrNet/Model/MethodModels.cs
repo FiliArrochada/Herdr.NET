@@ -138,6 +138,49 @@ public sealed record MachineView
     public string? LogoutLingerUser { get; init; }
 }
 
+/// <summary><c>machine.add</c> reply (schema <c>Machine</c>): the machine as kept, without a line state yet.</summary>
+public sealed record AddedMachine
+{
+    /// <summary>What this core calls it.</summary>
+    public string Name { get; init; } = "";
+    /// <summary>How it is reached: an ssh target, or a command when <see cref="Via"/>.</summary>
+    public string Target { get; init; } = "";
+    /// <summary>The other core's permanent id.</summary>
+    public string Id { get; init; } = "";
+    /// <summary>What that core calls itself.</summary>
+    public string Host { get; init; } = "";
+    /// <summary>Its hc version.</summary>
+    public string Version { get; init; } = "";
+    /// <summary>The hc session there (null: its default).</summary>
+    public string? Session { get; init; }
+    /// <summary>Short-lived (a sandbox for a task).</summary>
+    public bool Temporary { get; init; }
+    /// <summary><see cref="Target"/> is a command that runs a shell line there.</summary>
+    public bool Via { get; init; }
+    /// <summary>See <see cref="MachineView.KeepsRunningAfterLogout"/>.</summary>
+    public bool? KeepsRunningAfterLogout { get; init; }
+    /// <summary>See <see cref="MachineView.LogoutLingerUser"/>.</summary>
+    public string? LogoutLingerUser { get; init; }
+}
+
+/// <summary>
+/// What <c>machine.add</c> dials: give <see cref="Target"/> (reached with ssh) or <see cref="Via"/> (a
+/// command given the line to run there as its last argument), and with <see cref="Via"/> a <see cref="Name"/>.
+/// </summary>
+public sealed record MachineAddOptions
+{
+    /// <summary>How ssh reaches it: <c>vps</c>, <c>can@10.0.0.7:2222</c>, a Host from <c>~/.ssh/config</c>.</summary>
+    public string? Target { get; init; }
+    /// <summary>A command that reaches it instead of ssh. It must carry bytes both ways untouched and ask nothing.</summary>
+    public string? Via { get; init; }
+    /// <summary>What to call it here (default: the target's host; needed with <see cref="Via"/>).</summary>
+    public string? Name { get; init; }
+    /// <summary>The hc session there (default: its default).</summary>
+    public string? Session { get; init; }
+    /// <summary>Mark it short-lived (a sandbox for a task).</summary>
+    public bool Temporary { get; init; }
+}
+
 /// <summary>Options of <c>terminal.send</c> besides the terminal and text.</summary>
 public sealed record TerminalSendOptions
 {

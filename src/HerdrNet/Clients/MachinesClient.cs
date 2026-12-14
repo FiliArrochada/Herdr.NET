@@ -22,6 +22,20 @@ public sealed class MachinesClient
         _connection.CallAsync(HerdrMethods.MachineConnect, new MachineParams(machine), HerdrJsonContext.Default.MachineParams, HerdrJsonContext.Default.MachineView, cancellationToken);
 
     /// <summary>
+    /// Adds another machine: the core dials it, checks that hc answers there and keeps it under a name.
+    /// Refused as <c>name_taken</c>, <c>already_added</c>, <c>unreachable</c>, <c>hc_missing</c> or
+    /// <c>incompatible</c> (<see cref="HerdrErrorKinds"/>), with nothing kept.
+    /// </summary>
+    public Task<AddedMachine> AddAsync(MachineAddOptions options, CancellationToken cancellationToken = default) =>
+        _connection.CallAsync(HerdrMethods.MachineAdd,
+            new MachineAddParams(options.Target, options.Via, options.Name, options.Session, options.Temporary ? true : null),
+            HerdrJsonContext.Default.MachineAddParams, HerdrJsonContext.Default.AddedMachine, cancellationToken);
+
+    /// <summary>Forgets an added machine; its terminals keep running there. Refused as <c>machine_unknown</c>.</summary>
+    public Task<RemoveResult> RemoveAsync(string machine, CancellationToken cancellationToken = default) =>
+        _connection.CallAsync(HerdrMethods.MachineRm, new MachineParams(machine), HerdrJsonContext.Default.MachineParams, HerdrJsonContext.Default.RemoveResult, cancellationToken);
+
+    /// <summary>
     /// Runs one program without a terminal, on the core's computer or on <see cref="ExecOptions.On"/>, and
     /// returns its exit code and exactly what it wrote. A nonzero exit or a timeout is a result, not an error.
     /// </summary>

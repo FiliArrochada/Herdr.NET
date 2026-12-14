@@ -19,6 +19,7 @@ internal sealed record InterruptParams(string Terminal, double? Timeout);
 internal sealed record WaitParams(string? Terminal, string? Children, string? Output, double? Timeout, string? Caller);
 internal sealed record SubscribeParams(string? Terminal, string? ChildrenOf, IReadOnlyDictionary<string, string>? Labels, IReadOnlyList<string>? Docs);
 internal sealed record MachineParams(string Machine);
+internal sealed record MachineAddParams(string? Target, string? Via, string? Name, string? Session, bool? Temporary);
 internal sealed record ExecParams(IReadOnlyList<string>? Argv, string? Line, string? Cwd, IReadOnlyDictionary<string, string>? Env, byte[]? Input, string? On, double? Timeout);
 internal sealed record FileReadParams(string Path, string? Cwd, int? Offset, int? Limit, string? On);
 internal sealed record FileWriteParams(string Path, byte[] Data, string? Cwd, string? On);
@@ -52,6 +53,8 @@ internal sealed record CloseReason(string? Reason, int? ExitCode, int? Signal);
 [JsonSerializable(typeof(WaitParams))]
 [JsonSerializable(typeof(MachineParams))]
 [JsonSerializable(typeof(MachineView))]
+[JsonSerializable(typeof(MachineAddParams))]
+[JsonSerializable(typeof(AddedMachine))]
 [JsonSerializable(typeof(ExecParams))]
 [JsonSerializable(typeof(ExecResult))]
 [JsonSerializable(typeof(FileReadParams))]

@@ -57,6 +57,8 @@ public static class HerdrErrorKinds
     public const string SpawnFailed = "spawn_failed";
     public const string Unreachable = "unreachable";
     public const string MachineUnknown = "machine_unknown";
+    public const string AlreadyAdded = "already_added";
+    public const string HcMissing = "hc_missing";
     public const string Finished = "finished";
     public const string Blocked = "blocked";
     public const string Cancelled = "cancelled";

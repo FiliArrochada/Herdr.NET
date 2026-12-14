@@ -102,6 +102,33 @@ public class MethodTests
     }
 
     [Fact]
+    public async Task A_machine_is_added_through_a_command_and_removed_by_name()
+    {
+        var (connection, core) = await FakeCore.ConnectedAsync();
+        await using var _ = connection;
+        await using var __ = core;
+
+        var add = connection.Machines.AddAsync(new MachineAddOptions { Via = "bridge desk", Name = "desk" });
+        var request = await core.ReadRequestAsync();
+        Assert.Equal("machine.add", request.GetProperty("method").GetString());
+        var sent = request.GetProperty("params");
+        Assert.Equal(("bridge desk", "desk"), (sent.GetProperty("via").GetString(), sent.GetProperty("name").GetString()));
+        // Unset options stay off the wire, temporary included, so the core's defaults apply.
+        Assert.Equal(["name", "via"], sent.EnumerateObject().Select(p => p.Name).Order().ToArray());
+        await core.ReplyAsync(request.GetProperty("id").GetInt64(),
+            """{"name":"desk","target":"bridge desk","id":"m2","host":"DESK","version":"0.1.21","temporary":false,"via":true}""");
+        var added = await add.WaitAsync(Timeout);
+        Assert.Equal(("desk", "m2", true), (added.Name, added.Id, added.Via));
+
+        var rm = connection.Machines.RemoveAsync("desk");
+        request = await core.ReadRequestAsync();
+        Assert.Equal("machine.rm", request.GetProperty("method").GetString());
+        Assert.Equal("desk", request.GetProperty("params").GetProperty("machine").GetString());
+        await core.ReplyAsync(request.GetProperty("id").GetInt64(), """{"removed":"desk"}""");
+        await rm.WaitAsync(Timeout);
+    }
+
+    [Fact]
     public async Task A_resize_is_raised_before_the_bytes_that_follow_it_even_in_one_buffer()
     {
         var (connection, core) = await FakeCore.ConnectedAsync();

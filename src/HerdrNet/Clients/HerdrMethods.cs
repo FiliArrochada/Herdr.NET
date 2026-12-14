@@ -22,6 +22,8 @@ public static class HerdrMethods
     public const string TemplatesList = "templates.list";
     public const string MachineList = "machine.list";
     public const string MachineConnect = "machine.connect";
+    public const string MachineAdd = "machine.add";
+    public const string MachineRm = "machine.rm";
     public const string MachineExec = "machine.exec";
     public const string FileRead = "file.read";
     public const string FileWrite = "file.write";
@@ -35,5 +37,5 @@ public static class HerdrMethods
     public static IReadOnlyList<string> All { get; } =
         [Hello, ServerStatus, TerminalRun, TerminalList, TerminalGet, TerminalKill, TerminalLabel, TerminalRead, TerminalAttach,
          TerminalRm, TerminalKeep, TerminalSend, TerminalKeys, TerminalInterrupt, TerminalWait, TemplatesList, MachineList,
-         MachineConnect, MachineExec, FileRead, FileWrite, FileEdit, EventsSubscribe, DocGet, DocSet];
+         MachineConnect, MachineAdd, MachineRm, MachineExec, FileRead, FileWrite, FileEdit, EventsSubscribe, DocGet, DocSet];
 }
