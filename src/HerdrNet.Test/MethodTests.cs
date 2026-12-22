@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Text;
+using System.Text.Json;
 using HerdrNet.Framing;
 using HerdrNet.Model;
 
@@ -204,6 +205,35 @@ public class MethodTests
         var result = await exec.WaitAsync(Timeout);
 
         Assert.Equal((0, "a\nb\n", 0, false, 12L), (result.Code, Encoding.UTF8.GetString(result.Stdout), result.Stderr.Length, result.TimedOut, result.Ms));
+    }
+
+    [Fact]
+    public async Task Documents_name_another_machine_only_when_given_one()
+    {
+        var (connection, core) = await FakeCore.ConnectedAsync();
+        await using var _ = connection;
+        await using var __ = core;
+
+        var here = connection.Documents.GetAsync("notes");
+        var request = await core.ReadRequestAsync();
+        Assert.Equal(("doc.get", "notes"), (request.GetProperty("method").GetString(), request.GetProperty("params").GetProperty("name").GetString()));
+        Assert.False(request.GetProperty("params").TryGetProperty("on", out var ___));
+        await core.ReplyAsync(request.GetProperty("id").GetInt64(), """{"value":null,"version":0}""");
+        Assert.Equal(0UL, (await here.WaitAsync(Timeout)).Version);
+
+        var there = connection.Documents.GetAsync("notes", "rohan");
+        request = await core.ReadRequestAsync();
+        Assert.Equal("rohan", request.GetProperty("params").GetProperty("on").GetString());
+        await core.ReplyAsync(request.GetProperty("id").GetInt64(), """{"value":{"a":1},"version":4}""");
+        Assert.Equal(4UL, (await there.WaitAsync(Timeout)).Version);
+
+        var write = connection.Documents.SetAsync("notes", JsonDocument.Parse("""{"a":2}""").RootElement, 4, "rohan");
+        request = await core.ReadRequestAsync();
+        var p = request.GetProperty("params");
+        Assert.Equal(("doc.set", "rohan", 4UL, 2), (request.GetProperty("method").GetString(), p.GetProperty("on").GetString(),
+            p.GetProperty("version").GetUInt64(), p.GetProperty("value").GetProperty("a").GetInt32()));
+        await core.ReplyAsync(request.GetProperty("id").GetInt64(), """{"version":5}""");
+        Assert.Equal(5UL, (await write.WaitAsync(Timeout)).Version);
     }
 
     [Fact]

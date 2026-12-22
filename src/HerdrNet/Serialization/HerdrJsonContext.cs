@@ -24,8 +24,8 @@ internal sealed record ExecParams(IReadOnlyList<string>? Argv, string? Line, str
 internal sealed record FileReadParams(string Path, string? Cwd, int? Offset, int? Limit, string? On);
 internal sealed record FileWriteParams(string Path, byte[] Data, string? Cwd, string? On);
 internal sealed record FileEditParams(string Path, IReadOnlyList<FileEdit> Edits, string? Cwd, string? On);
-internal sealed record DocGetParams(string Name);
-internal sealed record DocSetParams(string Name, JsonElement Value, ulong Version);
+internal sealed record DocGetParams(string Name, string? On);
+internal sealed record DocSetParams(string Name, JsonElement Value, ulong Version, string? On);
 
 // Notification payloads.
 internal sealed record EventParams(long Seq, string Type, string? Terminal, string? Machine, JsonElement Data);

@@ -57,7 +57,9 @@ await foreach (var n in events.ReadAllAsync(ct))
 
 `SubscribeAsync(docs: ["app", "app.dev.*"])` hears those documents' `doc` events (0.1.22+; `*` ends a
 prefix). Naming documents narrows: alone they give an empty terminal snapshot; add a terminal filter
-to hear both.
+to hear both. `Documents.GetAsync(name, on)` and `SetAsync(name, value, version, on)` read and write a
+linked machine's documents through this core (`on` as `machine.list` names it; null is this core), with
+that core's own versions and conflicts (seen 2026-12-22 against hc 0.1.21 on a linked Linux machine).
 
 A live list, kept up to date (what a dashboard binds to):
 
